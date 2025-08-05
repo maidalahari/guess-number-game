@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login to Play</title>
+  <style>
+    body {
+      background: lavender;
+      font-family: Comic Sans MS, cursive, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    #wrapper {
+      max-width: 700px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .login-box, .game-section {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px gray;
+      text-align: center;
+    }
+
+    .login-box input[type="text"] {
+      font-size: 20px;
+      padding: 10px;
+      border: 2px solid purple;
+      border-radius: 10px;
+      width: 200px;
+    }
+
+    .login-box button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: purple;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .timer {
+      background: white;
+      padding: 10px 20px;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 20px;
+      box-shadow: 0 0 10px #999;
+    }
+
+    .container {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .boy-box {
+      margin: 20px;
+      text-align: center;
+    }
+
+    .boy-face {
+      font-size: 60px;
+    }
+
+    .boy-speech {
+      background-color: white;
+      padding: 10px 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #aaa;
+      font-weight: bold;
+      width: 120px;
+      margin: auto;
+    }
+
+    .game-box {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px gray;
+      width: 250px;
+      text-align: center;
+    }
+
+    .game-box input[type="number"] {
+      width: 100px;
+      height: 100px;
+      font-size: 30px;
+      text-align: center;
+      border-radius: 10px;
+      border: 2px solid purple;
+    }
+
+    .game-box button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: purple;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .celebration {
+      font-size: 22px;
+      margin-top: 20px;
+      font-weight: bold;
+      text-align: center;
+      padding: 20px;
+      border-radius: 15px;
+    }
+
+    .celebration.success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .celebration.failure {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    .celebration button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+<div id="wrapper">
+  <div class="login-box" id="loginBox">
+    <h2>Enter Your Name to Start</h2>
+    <input type="text" id="playerName" placeholder="Your Name">
+    <br>
+    <button onclick="startGame()">Start Game</button>
+  </div>
+
+  <div class="game-section hidden" id="gameSection">
+    <div class="timer" id="timer">Time left: 30s</div>
+    <div class="container">
+      <div class="boy-box">
+        <div id="boyFace" class="boy-face">😐</div>
+        <div id="boySpeech" class="boy-speech">Guess a number</div>
+      </div>
+      <div class="game-box" id="gameBox">
+        <h2>Guess the Number (1–50)</h2>
+        <input type="number" id="guessInput" placeholder="?" min="1" max="50">
+        <br>
+        <button onclick="checkGuess()" id="submitBtn">Submit</button>
+      </div>
+    </div>
+    <div class="celebration hidden" id="celebrationBox"></div>
+  </div>
+</div>
+
+<audio id="wrongSound" src="https://www.soundjay.com/button/beep-07.wav"></audio>
+<audio id="gameOverSound" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
+
+<script>
+  const correctNumber = 28;
+  let attempts = 2;
+  let timeLeft = 30;
+  let timerInterval;
+  let player = "";
+
+  const boyFace = document.getElementById("boyFace");
+  const boySpeech = document.getElementById("boySpeech");
+  const celebrationBox = document.getElementById("celebrationBox");
+  const gameBox = document.getElementById("gameBox");
+  const wrongSound = document.getElementById("wrongSound");
+  const gameOverSound = document.getElementById("gameOverSound");
+  const timerDisplay = document.getElementById("timer");
+  const guessInput = document.getElementById("guessInput");
+
+  function startGame() {
+    player = document.getElementById("playerName").value.trim();
+    if (!player) return alert("Please enter your name!");
+
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("gameSection").classList.remove("hidden");
+    startTimer();
+  }
+
+  function startTimer() {
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      timerDisplay.textContent = `Time left: ${timeLeft}s`;
+      if (timeLeft <= 0) endGame(false, `⏰ Time over, ${player}! Try again later.`);
+    }, 1000);
+  }
+
+  function checkGuess() {
+    const guess = parseInt(guessInput.value);
+    if (isNaN(guess) || guess < 1 || guess > 50) {
+      boyFace.textContent = "😐";
+      boySpeech.textContent = "Enter 1–50!";
+      return;
+    }
+    if (guess === correctNumber) {
+      launchConfetti();
+      endGame(true, `🎉 Congratulations, ${player}! You guessed it right!`);
+    } else {
+      wrongSound.play();
+      attempts--;
+      guessInput.value = "";
+      boyFace.textContent = guess > correctNumber ? "😕" : "🙁";
+      boySpeech.textContent = guess > correctNumber ? "Too high!" : "Too low!";
+      if (attempts === 0) endGame(false, `❌ Sorry ${player}, you lost! Try again later.`);
+    }
+  }
+
+  function endGame(win, message) {
+    clearInterval(timerInterval);
+    gameBox.classList.add("hidden");
+    celebrationBox.classList.remove("hidden");
+    celebrationBox.className = win ? "celebration success" : "celebration failure";
+    celebrationBox.innerHTML = `${message}<br><br>`;
+    boyFace.textContent = win ? "😄" : "😢";
+    boySpeech.textContent = win ? "You did it!" : "Game Over!";
+    addPlayAgainButton();
+  }
+
+  function addPlayAgainButton() {
+    const playAgainBtn = document.createElement("button");
+    playAgainBtn.textContent = "Play Again";
+    playAgainBtn.onclick = () => location.reload();
+    celebrationBox.appendChild(playAgainBtn);
+  }
+
+  function launchConfetti() {
+    confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
+  }
+</script>
+
+</body>
+</html>
